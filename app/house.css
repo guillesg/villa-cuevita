@@ -1,0 +1,136 @@
+/* Earth, timber and the warm render of the actual house. */
+.hero {
+  background: #744633;
+  display: grid;
+  grid-template-columns: 44% 56%;
+  height: 690px;
+  isolation: isolate;
+}
+.hero-visual { position: relative; grid-column: 2; grid-row: 1; min-width: 0; }
+.hero-image { object-position: center 67%; }
+.hero-shade { background: linear-gradient(0deg, #321e1b65, transparent 38%); }
+.hero-content { grid-column: 1; grid-row: 1; padding: 59px 30px 80px 12%; align-self: center; }
+.hero h1 { font-size: clamp(62px, 5.9vw, 90px); margin: 26px 0; line-height: .98; letter-spacing: -2px; }
+.hero h1 em { color: #edc5a0; }
+.hero-content > p { font-size: 12px; color: #f5e3d5; }
+.hero-details { gap: 15px; font-size: 9px; }
+.hero-side-note { right: 23px; top: 25px; writing-mode: horizontal-tb; padding: 10px; background: #33241c60; border-radius: 2px; font-size: 8px; }
+.hero-scroll { left: 5.3%; bottom: 29px; color: #edd8c7; }
+.hero-gallery-button { position: absolute; right: 25px; bottom: 25px; border: 1px solid #fff6; border-radius: 3px; padding: 13px 17px; display: flex; align-items: center; gap: 10px; background: #fcf8f2ec; color: var(--ink); font-size: 11px; transition: background .2s; }
+.hero-gallery-button:hover { background: white; }
+.hero-gallery-button > span { border-left: 1px solid #b3947a70; padding-left: 12px; margin-left: 7px; font-size: 10px; }
+.house-images { height: 480px; }
+.interior-photo { height: 430px; width: 78%; border-radius: 160px 160px 3px 3px; }
+.interior-photo img { object-position: center 65%; }
+.pool-photo { height: 210px; width: 62%; bottom: -5px; }
+.round-stamp { bottom: -22px; right: -10px; }
+.house-section { padding-bottom: 115px; }
+.interiors-section { background: #eee2d4; padding: 70px 0 65px; }
+.interiors-section .section-heading > p { font-size: 12px; max-width: 270px; }
+.interior-carousel { max-width: 960px; margin: 0 auto; }
+.interior-carousel:focus-visible { outline: 2px solid var(--earth); outline-offset: 8px; }
+.interior-stage { height: auto; aspect-ratio: 16 / 10; position: relative; overflow: hidden; border-radius: 4px; background: #d5c3b1; touch-action: pan-y; }
+.interior-slide { object-fit: cover; object-position: center; animation: photo-arrive .3s ease-out; }
+@keyframes photo-arrive { from { opacity: .65; } to { opacity: 1; } }
+.interior-badge { position: absolute; left: 22px; top: 22px; font-size: 9px; letter-spacing: 1.6px; background: #fcf8f2eb; padding: 10px 13px; border-radius: 2px; }
+.expand-photo { position: absolute; right: 22px; bottom: 22px; border: 1px solid #fff9; border-radius: 3px; color: #fff9ec; background: #34251bc9; display: flex; align-items: center; gap: 10px; font-size: 11px; padding: 12px 16px; }
+.expand-photo:hover { background: #34251b; }
+.interior-caption { display: flex; justify-content: space-between; gap: 15px; align-items: center; padding: 23px 0; }
+.interior-caption > div:first-child { display: flex; align-items: center; gap: 23px; }
+.slide-number { font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slide-number > span { color: #927a69; }
+.interior-caption h3 { font-family: var(--serif); font-size: 31px; margin: 0; }
+.carousel-arrows { display: flex; gap: 9px; }
+.carousel-arrows button { width: 44px; height: 44px; border: 1px solid #bea28b; border-radius: 50%; display: grid; place-items: center; background: transparent; }
+.carousel-arrows button:hover { background: var(--earth); color: white; border-color: var(--earth); }
+.interior-thumbnails { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+.interior-thumbnails > button { min-width: 0; padding: 0 0 10px; background: none; border: 0; border-bottom: 2px solid transparent; text-align: left; }
+.interior-thumbnails > button[aria-pressed=true] { border-color: var(--earth); }
+.thumbnail-photo { display: block; position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 2px; opacity: .67; transition: opacity .2s; }
+.thumbnail-photo img { object-fit: cover; }
+.interior-thumbnails > button:hover .thumbnail-photo, .interior-thumbnails > button[aria-pressed=true] .thumbnail-photo { opacity: 1; }
+.thumbnail-caption { display: flex; gap: 10px; margin-top: 10px; font-size: 9px; color: #88674f; }
+.thumbnail-caption > span { color: var(--ink); }
+.experience-section { background: var(--paper); }
+.experience-card { border: 1px solid #cdb39b40; }
+.camino-image { height: 480px; }
+.closing { background: #5b382a; }
+.gallery-overlay { padding: 20px 4% 24px; gap: 14px; justify-content: flex-start; overflow-y: auto; }
+.gallery-topline { display: flex; align-items: center; justify-content: space-between; width: 100%; flex-shrink: 0; }
+.gallery-topline .eyebrow { font-size: 9px; color: #d7bca2; }
+.gallery-close { position: static; }
+.gallery-stage { display: flex; align-items: center; width: 100%; gap: 20px; min-height: 100px; flex: 1; }
+.gallery-image { width: auto; flex: 1; height: 100%; min-height: 100px; touch-action: pan-y; }
+.gallery-arrow { background: #ffffff09; border: 1px solid #b4927455; color: #f5e5d2; display: grid; place-items: center; border-radius: 50%; width: 46px; height: 46px; flex-shrink: 0; }
+.gallery-arrow:hover { background: #ffffff20; }
+.gallery-caption { display: flex; align-items: center; justify-content: center; gap: 23px; flex-shrink: 0; }
+.gallery-caption > span { font: 27px var(--serif); color: #f5e5d2; }
+.gallery-caption small { color: #c5ab96; font-size: 10px; }
+.gallery-controls { flex-shrink: 0; gap: 10px; max-width: 100%; }
+.gallery-controls button { position: relative; width: 65px; height: 46px; padding: 0; border: 2px solid transparent; border-radius: 3px; opacity: .6; overflow: hidden; }
+.gallery-controls button[aria-pressed=true] { border-color: #edbf91; background: none; opacity: 1; }
+.gallery-controls button:hover { opacity: 1; }
+.gallery-controls img { object-fit: cover; }
+
+@media (min-width: 1500px) {
+  .hero { height: 760px; }
+  .hero-content { padding-top: 60px; }
+}
+@media (max-width: 1100px) and (min-width: 701px) {
+  .hero { grid-template-columns: 47% 53%; height: 640px; }
+  .hero-content { padding-left: 10%; padding-right: 15px; }
+  .hero h1 { font-size: 65px; }
+  .hero-details { flex-direction: column; gap: 8px; }
+  .hero-content > p { font-size: 11px; }
+  .hero-side-note { font-size: 7px; }
+}
+@media (max-width: 800px) {
+  .house-images { height: 410px; }
+  .interior-photo { height: 370px; width: 90%; }
+  .pool-photo { width: 75%; height: 180px; }
+}
+@media (max-width: 700px) {
+  .hero { display: flex; flex-direction: column; height: auto; min-height: 0; }
+  .hero-content { align-self: stretch; order: 0; padding: 36px 7% 35px; }
+  .hero h1 { font-size: clamp(53px, 11vw, 76px); line-height: .98; margin: 22px 0; }
+  .hero h1 br:nth-of-type(2) { display: none; }
+  .hero h1 em::before { content: ' '; }
+  .hero-content > p { font-size: 12px; margin-bottom: 22px; }
+  .hero-details { flex-direction: row; gap: 18px; margin-top: 19px; font-size: 9px; }
+  .hero-visual { order: 1; height: 400px; }
+  .hero-image { object-position: center 66%; }
+  .hero-shade { background: linear-gradient(0deg, #321e1b55, transparent 35%); }
+  .hero-scroll, .hero-side-note { display: none; }
+  .hero-gallery-button { bottom: 18px; right: 18px; font-size: 10px; }
+  .interiors-section { padding: 45px 0; }
+  .interior-stage { aspect-ratio: 4 / 3; }
+  .interior-caption { padding: 18px 0; }
+  .interior-caption > div:first-child { flex-direction: column; align-items: flex-start; gap: 7px; }
+  .interior-caption h3 { font-size: 26px; }
+  .interior-thumbnails { gap: 8px; }
+  .thumbnail-photo { aspect-ratio: 4 / 3; }
+  .thumbnail-caption > span { display: none; }
+  .interior-badge { left: 12px; top: 12px; font-size: 7px; padding: 8px 10px; }
+  .expand-photo { right: 12px; bottom: 12px; padding: 10px; }
+  .expand-photo > span { display: none; }
+  .gallery-stage { gap: 0; position: relative; }
+  .gallery-arrow { position: absolute; z-index: 1; bottom: 10px; width: 42px; height: 42px; background: #281a13dc; }
+  .gallery-arrow:last-child { right: 0; }
+  .gallery-image { height: 100%; }
+  .gallery-caption { gap: 15px; }
+  .gallery-caption > span { font-size: 22px; }
+  .gallery-controls { gap: 5px; width: 100%; justify-content: center; }
+  .gallery-controls button { width: min(12vw, 65px); height: 42px; }
+}
+@media (max-width: 550px) {
+  .house-images { height: 440px; }
+  .interior-photo { height: 385px; width: 81%; }
+  .pool-photo { height: 185px; width: 65%; }
+  .house-section { padding-bottom: 80px; }
+  .camino-image { height: 430px; }
+  .carousel-arrows { gap: 6px; }
+  .carousel-arrows button { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interior-slide { animation: none; }
+}

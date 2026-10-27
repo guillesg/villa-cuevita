@@ -1,0 +1,98 @@
+import { test, expect } from '@playwright/test';
+test('la portada y la reserva de demostración funcionan', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Hay lugares');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(page.locator('.hero-image')).toHaveJSProperty('complete', true, { timeout: 30000 });
+  expect(await page.locator('.hero-image').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  for (const img of await page.locator('main img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveJSProperty('complete', true, { timeout: 30000 });
+    expect(await img.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.screenshot({ path: `test-results/portada-${testInfo.project.name}.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Encuentra tus tres noches' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('.day:not([disabled])').first().click();
+  await expect(dialog.locator('.day.in-range')).toHaveCount(3);
+  await dialog.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await dialog.getByLabel('Nombre y apellidos').fill('Viajero de prueba');
+  await dialog.getByLabel('Email', { exact: true }).fill('prueba@example.com');
+  await dialog.getByLabel('Teléfono').fill('+34600000000');
+  await dialog.getByRole('checkbox').check();
+  await dialog.getByRole('button', { name: 'Probar reserva' }).click();
+  await expect(dialog).toContainText('Las fechas no se han reservado');
+  await dialog.getByRole('button', { name: 'Volver a la casa' }).click();
+  await expect(dialog).not.toBeVisible();
+});
+test('los bloqueos de administración se reflejan y pueden liberarse', async ({ page }) => {
+  await page.goto('/admin');
+  await page.getByLabel('Contraseña', { exact: true }).fill(process.env.E2E_ADMIN_PASSWORD!);
+  await page.getByRole('button', { name: 'Entrar en mi panel' }).click();
+  await page.getByRole('button', { name: 'Bloquear estas fechas' }).click();
+  await expect(page.locator('.admin-list-item')).toHaveCount(1);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Encuentra tus tres noches' }).click();
+  await expect(page.getByRole('dialog').locator('.day.blocked')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.goto('/admin');
+  await page.getByRole('button', { name: /Liberar fechas/ }).click();
+  await expect(page.locator('.admin-list-item')).toHaveCount(0);
+});
+test('el panel exige contraseña y cerrar sesión vuelve a protegerlo', async ({ page, request }) => {
+  await page.goto('/admin');
+  await expect(page.getByRole('button', { name: 'Bloquear estas fechas' })).toHaveCount(0);
+  await page.getByLabel('Contraseña', { exact: true }).fill('incorrecta');
+  await page.getByRole('button', { name: 'Entrar en mi panel' }).click();
+  await expect(page.locator('.error[role="alert"]')).toContainText('Contraseña incorrecta');
+  await expect(page.getByRole('button', { name: 'Bloquear estas fechas' })).toHaveCount(0);
+  await page.getByLabel('Contraseña', { exact: true }).fill(process.env.E2E_ADMIN_PASSWORD!);
+  await page.getByRole('button', { name: 'Entrar en mi panel' }).click();
+  await expect(page.getByRole('button', { name: 'Bloquear estas fechas' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await page.reload();
+  await expect(page.getByLabel('Contraseña', { exact: true })).toBeVisible();
+  expect((await request.get('/api/admin/stays')).status()).toBe(401);
+});
+test('inglés y APIs privadas', async ({ page, request }) => {
+  await page.goto('/en');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Some places');
+  await page.getByRole('button', { name: 'Find your three nights' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Make time for yourself');
+  expect((await request.get('/api/admin/stays')).status()).toBe(401);
+  expect((await request.post('/api/checkout', { headers: { origin: 'https://example.com' }, data: {} })).status()).toBe(403);
+});
+test('la galería se navega con teclado y cierra con Escape', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Asómate a la casa' }).click();
+  const gallery = page.getByRole('dialog', { name: 'Galería de la casa' });
+  await expect(gallery).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(gallery.getByRole('button', { name: /^Ver imagen 2:/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(gallery).not.toBeVisible();
+});
+test('el carrusel muestra los interiores y amplía la foto seleccionada', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const carousel = page.getByRole('region', { name: 'Interiores de la casa' });
+  await carousel.scrollIntoViewIfNeeded();
+  await carousel.getByRole('button', { name: 'Interior siguiente' }).click();
+  await expect(carousel.locator('.interior-slide')).toHaveAttribute('src', /interior2/);
+  await carousel.getByRole('button', { name: /^Ver interior 4:/ }).click();
+  await expect(carousel.locator('.interior-slide')).toHaveAttribute('src', /interior4/);
+  await carousel.getByRole('button', { name: 'Ampliar foto del interior' }).click();
+  const gallery = page.getByRole('dialog', { name: 'Galería de la casa' });
+  await expect(gallery.locator('.gallery-image img')).toHaveAttribute('src', /interior4/);
+  await gallery.getByRole('button', { name: 'Foto siguiente' }).click();
+  await expect(gallery.locator('.gallery-image img')).toHaveAttribute('src', /exterior1/);
+  await expect(gallery.locator('.gallery-image img')).toHaveJSProperty('complete', true);
+  await page.screenshot({ path: `test-results/galeria-${testInfo.project.name}.png` });
+  await gallery.getByRole('button', { name: 'Cerrar galería' }).click();
+  await expect(carousel.getByRole('button', { name: 'Ampliar foto del interior' })).toBeFocused();
+  await carousel.getByRole('button', { name: 'Interior siguiente' }).click();
+  await expect(carousel.locator('.interior-slide')).toHaveAttribute('src', /interior1/);
+});
