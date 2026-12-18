@@ -7,3 +7,9 @@ export function isDate(value: string): boolean { return /^\d{4}-\d{2}-\d{2}$/.te
 export function nightsBetween(start: string, end: string): string[] { const result: string[] = []; for (let d = start; d < end && result.length < 730; d = addDays(d, 1)) result.push(d); return result; }
 export function canBook(start: string, unavailable: string[], current = today()): boolean { return isDate(start) && start >= current && start <= addDays(current, 365) && nightsBetween(start, addDays(start, NIGHTS)).every(day => !unavailable.includes(day)); }
 export function formatDate(value: string, locale = 'es'): string { return parseDate(value).toLocaleDateString(locale, { day: 'numeric', month: 'short' }); }
+
+// El calendario público solo permite llegadas durante el próximo año.
+export function publicNights(start: string, end: string, current = today()) {
+  const limit = addDays(current, 365 + NIGHTS);
+  return nightsBetween(start < current ? current : start, end > limit ? limit : end);
+}

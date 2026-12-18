@@ -4,6 +4,7 @@ import { siteUrl } from "./site";
 const cookieName = "cuevita_session";
 function signature(value: string) {
   return createHmac("sha256", process.env.SESSION_SECRET || "")
+    .update(process.env.DATABASE_URL ? "admin:" : "demo:")
     .update(value)
     .digest("hex");
 }
@@ -13,7 +14,9 @@ export function safeEqual(a: string, b: string) {
   return one.length === two.length && timingSafeEqual(one, two);
 }
 export function authConfigured() {
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(siteUrl).hostname);
   return (
+    (!!process.env.DATABASE_URL || local || process.env.ADMIN_DEMO_ENABLED === "true") &&
     !!process.env.ADMIN_PASSWORD &&
     process.env.ADMIN_PASSWORD.length >= 16 &&
     !!process.env.SESSION_SECRET &&

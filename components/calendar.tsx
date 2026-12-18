@@ -15,6 +15,7 @@ type Props = {
   unavailable: string[];
   lang?: "es" | "en";
   admin?: boolean;
+  stays?: { start: string; end: string }[];
   end?: string;
 };
 export default function Calendar({
@@ -23,6 +24,7 @@ export default function Calendar({
   unavailable,
   lang = "es",
   admin = false,
+  stays = [],
   end,
 }: Props) {
   const [month, setMonth] = useState(() => {
@@ -35,7 +37,7 @@ export default function Calendar({
     month.getMonth() + 1,
     0,
   ).getDate();
-  const final = end || (selected ? addDays(selected, 3) : "");
+  const final = end || (selected ? addDays(selected, admin ? 1 : 3) : "");
   return (
     <div className="calendar">
       <div className="calendar-heading">
@@ -58,7 +60,7 @@ export default function Calendar({
           className="icon-button"
           aria-label={lang === "es" ? "Mes siguiente" : "Next month"}
           disabled={
-            dateKey(month).slice(0, 7) >= addDays(today(), 365).slice(0, 7)
+            dateKey(month).slice(0, 7) >= (admin ? "9999-12" : addDays(today(), 365).slice(0, 7))
           }
           onClick={() =>
             setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1, 12))
@@ -83,12 +85,15 @@ export default function Calendar({
           const key = dateKey(
             new Date(month.getFullYear(), month.getMonth(), i + 1, 12),
           );
-          const blocked = unavailable.includes(key);
+          const blocked = admin
+            ? stays.some(s => s.start <= key && key < s.end)
+            : unavailable.includes(key);
           const disabled =
             key < today() ||
-            key > addDays(today(), 365) ||
-            (!admin && !canBook(key, unavailable));
-          const inRange = selected && key >= selected && key < final;
+            (admin
+              ? (blocked || key === "9999-12-31") && !(selected && !end && key > selected)
+              : !canBook(key, unavailable));
+          const inRange = !blocked && selected && key >= selected && key < final;
           return (
             <button
               type="button"
@@ -115,7 +120,7 @@ export default function Calendar({
         </span>
         <span>
           <i className="chosen" />
-          {lang === "es" ? "Tu estancia" : "Your stay"}
+          {admin ? "Cierre" : lang === "es" ? "Tu estancia" : "Your stay"}
         </span>
       </div>
     </div>

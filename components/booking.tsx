@@ -15,7 +15,7 @@ import {
   canBook,
   formatDate,
   isDate,
-  nightsBetween,
+  publicNights,
 } from "@/lib/dates";
 export default function Booking({
   onClose,
@@ -59,7 +59,7 @@ export default function Booking({
                     isDate(b.start) && isDate(b.end),
                 )
                 .flatMap((b: { start: string; end: string }) =>
-                  nightsBetween(b.start, b.end),
+                  publicNights(b.start, b.end),
                 );
           } catch {
             /* Empty demo if browser storage is unavailable. */

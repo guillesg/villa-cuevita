@@ -1,6 +1,6 @@
 import { isAdmin, sameOrigin } from '@/lib/auth';
 import { db } from '@/lib/db';
-import { addDays, isDate, today } from '@/lib/dates';
+import { isDate, today } from '@/lib/dates';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
 export const dynamic = 'force-dynamic';
@@ -10,7 +10,7 @@ export async function GET() {
     return Response.json({ stays: rows }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch { return Response.json({ error: 'No se han podido cargar las reservas.' }, { status: 503 }); }
 }
-const blockSchema = z.object({ start: z.string().refine(isDate), end: z.string().refine(isDate), note: z.string().trim().max(200).default('Uso personal') }).refine(v => v.start >= today() && v.end > v.start && v.end <= addDays(today(), 368));
+const blockSchema = z.object({ start: z.string().refine(isDate), end: z.string().refine(isDate), note: z.string().trim().max(200).default('Uso personal') }).refine(v => v.start >= today() && v.end > v.start);
 export async function POST(request: Request) {
   if (!sameOrigin(request) || !await isAdmin()) return Response.json({ error: 'Acceso no autorizado.' }, { status: 403 });
   const data = blockSchema.safeParse(await request.json().catch(() => null));

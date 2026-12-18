@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { Brand } from "./landing";
 import Calendar from "./calendar";
-import { addDays, formatDate, isDate, nightsBetween, today } from "@/lib/dates";
+import { addDays, formatDate, isDate, today } from "@/lib/dates";
 type Stay = {
   id: string;
   start: string;
@@ -35,8 +35,8 @@ export default function Admin({
 }) {
   const [loggedIn, setLoggedIn] = useState(authenticated);
   const [stays, setStays] = useState<Stay[]>([]);
-  const [start, setStart] = useState(today());
-  const [end, setEnd] = useState(addDays(today(), 3));
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
   const [note, setNote] = useState("Uso personal");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -103,11 +103,10 @@ export default function Admin({
         !isDate(start) ||
         !isDate(end) ||
         start < today() ||
-        end <= start ||
-        end > addDays(today(), 368)
+        end <= start
       )
         throw new Error(
-          "Elige una salida posterior a la llegada, dentro del próximo año.",
+          "Elige una fecha de reapertura posterior al inicio del cierre.",
         );
       if (demo) {
         if (stays.some((s) => s.start < end && s.end > start))
@@ -133,6 +132,8 @@ export default function Admin({
         if (!response.ok) throw new Error(result.error);
         await refresh();
       }
+      setStart("");
+      setEnd("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se ha podido guardar.");
     } finally {
@@ -241,17 +242,26 @@ export default function Admin({
             <div className="admin-grid">
               <section className="admin-card">
                 <h2>Guárdate unos días.</h2>
+                <p className="muted" role="status">
+                  {!start ? "Selecciona el primer día de cierre." : !end ?
+                    "Selecciona el día de reapertura. Para cerrar solo un día, vuelve a pulsar la misma fecha." :
+                    "El día de reapertura queda libre de este bloqueo. Pulsa otra fecha para empezar de nuevo."}
+                </p>
                 {ready ? (
                   <Calendar
                     selected={start}
                     end={end}
                     onSelect={(day) => {
-                      setStart(day);
-                      setEnd(addDays(day, 3));
+                      setError("");
+                      if (!start || end || day < start) {
+                        setStart(day);
+                        setEnd("");
+                      } else {
+                        setEnd(day === start ? addDays(day, 1) : day);
+                      }
                     }}
-                    unavailable={stays.flatMap((s) =>
-                      nightsBetween(s.start, s.end),
-                    )}
+                    unavailable={[]}
+                    stays={stays}
                     admin
                   />
                 ) : (
@@ -260,23 +270,23 @@ export default function Admin({
                 <form className="admin-form" onSubmit={addBlock}>
                   <div className="admin-form-row">
                     <label>
-                      Primera noche
+                      Inicio del cierre
                       <input
                         type="date"
                         value={start}
                         min={today()}
-                        max={addDays(today(), 365)}
+                        max="9999-12-30"
                         required
-                        onChange={(e) => setStart(e.target.value)}
+                        onChange={(e) => { setStart(e.target.value); setEnd(""); }}
                       />
                     </label>
                     <label>
-                      Salida · disponible otra vez
+                      Reapertura
                       <input
                         type="date"
                         value={end}
                         min={start ? addDays(start, 1) : today()}
-                        max={addDays(today(), 368)}
+                        max="9999-12-31"
                         required
                         onChange={(e) => setEnd(e.target.value)}
                       />
@@ -291,7 +301,7 @@ export default function Admin({
                       placeholder="Vacaciones, mantenimiento…"
                     />
                   </label>
-                  <button disabled={busy || !ready} className="button primary">
+                  <button disabled={busy || !ready || !start || !end || end <= start} className="button primary">
                     <Plus size={17} />
                     {busy ? "Guardando…" : "Bloquear estas fechas"}
                   </button>
@@ -316,8 +326,7 @@ export default function Admin({
                       <article className="admin-list-item" key={stay.id}>
                         <div>
                           <strong>
-                            {formatDate(stay.start)} → {formatDate(stay.end)} ·{" "}
-                            {stay.start.slice(0, 4)}
+                            {formatDate(stay.start)} {stay.start.slice(0, 4)} → {formatDate(stay.end)} {stay.end.slice(0, 4)}
                           </strong>
                           <small>
                             {stay.kind === "block"
